@@ -161,3 +161,26 @@ define Device/pqi_air-pen
   DEFAULT := n
 endef
 TARGET_DEVICES += pqi_air-pen
+
+define Device/custom_wifi-outlet
+  SOC := ar9331
+  DEVICE_VENDOR := Generic
+  DEVICE_MODEL := WiFi Outlet
+  DEVICE_PACKAGES := \
+	wpa-supplicant-mini -wpad-basic-mbedtls -ca-bundle -dnsmasq -firewall4 \
+	-jansson -kmod-gpio-button-hotplug \
+	-kmod-crypto-sha3 -kmod-crypto-sha512 \
+	-kmod-lib-crc32c -kmod-nf-conntrack -kmod-nf-conntrack6 -kmod-nf-flow \
+	-kmod-nf-log -kmod-nf-log6 -kmod-nf-nat -kmod-nf-reject -kmod-nf-reject6 \
+	-kmod-nfnetlink -kmod-nft-core -kmod-nft-fib -kmod-nft-nat -kmod-nft-offload \
+	-kmod-ppp -kmod-pppoe -kmod-pppox -kmod-slhc -libnftnl -libmnl \
+	-libmbedtls -libustream-mbedtls -nftables -nftables-json -odhcp6c -odhcpd-ipv6only \
+	-ppp -ppp-mod-pppoe -swconfig -uboot-envtools -uclient-fetch -opkg -mtd
+  IMAGE_SIZE := 3840k
+  BLOCKSIZE := 4k
+  KERNEL := kernel-bin | append-dtb | lzma | uImage lzma
+  KERNEL_INITRAMFS := kernel-bin | append-dtb | lzma | uImage lzma
+  IMAGE/sysupgrade.bin := append-kernel | pad-to $$(BLOCKSIZE) | \
+	append-rootfs | pad-rootfs | check-size | append-metadata
+endef
+TARGET_DEVICES += custom_wifi-outlet
